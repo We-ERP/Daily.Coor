@@ -77,11 +77,21 @@ function processData() {
     const rows = rawText.split('\n');
     globalSectorsData = {};
 
-    const sectorIdx = 8;   // عمود Sector
-    const statusIdx = 23;  // عمود FO Status
+    // Column positions: read from the pasted header row if it exists, else use the known defaults.
+    let sectorIdx = 6;   // sector (0-based)
+    let statusIdx = 33;  // fo_status (0-based)
 
     rows.forEach(row => {
         const currentLine = row.trim();
+
+        if (currentLine.toLowerCase().includes('fo_status') && currentLine.toLowerCase().includes('sector')) {
+            const names = currentLine.split(/\t|\s+/).map(h => h.trim().toLowerCase());
+            const s = names.indexOf('sector');
+            const f = names.indexOf('fo_status');
+            if (s !== -1) sectorIdx = s;
+            if (f !== -1) statusIdx = f;
+            return;
+        }
 
         if (!currentLine ||
             currentLine.startsWith('[') ||
