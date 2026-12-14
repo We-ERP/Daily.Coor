@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>El-Zatona Daily Work</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="loginView" class="login-wrap">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <h1>🌱 El-Zatona Daily Work</h1>
+    <p>Sign in with your account to continue</p>
+    <input type="text" id="loginUser" placeholder="Username" autocomplete="username" required>
+    <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn3d blue" type="submit" id="loginBtn">Sign in</button>
+    <div class="error" id="loginError"></div>
+  </form>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="appView" class="hidden">
+
+  <header class="topbar">
+    <span class="brand">🌱 El-Zatona Daily Work</span>
+    <input type="text" id="date" style="width:120px;" title="Work date">
+    <input type="text" id="id" placeholder="Agent ID" style="width:120px;">
+    <button class="btn3d sm" onclick="openpressLink()">Press first</button>
+    <button class="btn3d sm blue" onclick="openirLink()">IR Data</button>
+    <button class="btn3d sm amber pulse" onclick="openpendingLink()">Pending</button>
+    <span class="who" id="whoAmI"></span>
+    <button class="btn3d sm red" onclick="logout()">Logout</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="btn3d tab-btn active" data-tab="daily" onclick="showTab('daily')">📊 Daily Work</button>
+    <button class="btn3d tab-btn purple" data-tab="history" onclick="showTab('history')">🗂 History</button>
+    <button class="btn3d tab-btn gray hidden" data-tab="admin" id="adminTabBtn" onclick="showTab('admin')">🛡 Admin</button>
+  </nav>
+
+  <!-- DAILY WORK -->
+  <main class="page" id="tab-daily">
+    <div class="page-title">Daily Work Summary Dashboard</div>
+
+    <div class="card">
+      <div class="card-title">Paste data <span class="muted">Sector = col 9 · FO Status = col 24</span></div>
+      <textarea id="rawData" placeholder="Paste your system or Excel data here..."></textarea>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn3d" onclick="processData()">⚙ Process Data</button>
+        <button class="btn3d blue" id="saveBtn" onclick="saveToSheet()" disabled>☁ Save to Sheet</button>
+        <button class="btn3d gray" onclick="resetPage()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="dash">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">Filter Sectors
+          <button class="btn3d sm gray" id="toggleAllBtn" onclick="toggleAllCheckboxes()" style="display:none;">Deselect All</button>
+        </div>
+        <div class="side-list" id="sectorsFilterContainer">
+          <p class="muted" style="margin:0;">Awaiting data processing...</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">Statistical Results</div>
+        <div class="table-wrap" id="tableContainer">
+          <p class="no-data">Please paste work entries above to generate summary.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- HISTORY -->
+  <main class="page hidden" id="tab-history">
+    <div class="page-title">Work History</div>
+    <div class="card">
+      <div class="row">
+        <select id="histMonth" class="grow" onchange="loadAgents()"></select>
+        <select id="histAgent" class="grow"></select>
+        <button class="btn3d purple" onclick="loadHistory()">🔍 Show</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Entries <span class="muted" id="histInfo"></span></div>
+      <div class="table-wrap" id="histTable">
+        <p class="no-data">Choose a month and an agent, then press Show.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ADMIN -->
+  <main class="page hidden" id="tab-admin">
+    <div class="page-title">Admin Control</div>
+
+    <div class="card">
+      <div class="card-title">Users</div>
+      <div class="table-wrap" id="usersTable"></div>
+    </div>
+
+    <div class="dash">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">Create / Update user</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input type="text" id="uName" placeholder="Username">
+          <input type="text" id="uAgent" placeholder="Agent ID (e.g. 1234)">
+          <select id="uRole"><option value="agent">Agent</option><option value="admin">Admin</option></select>
+          <input type="password" id="uPass" placeholder="Password (leave empty to keep current)">
+          <label class="muted"><input type="checkbox" id="uActive" checked> Active</label>
+          <button class="btn3d" onclick="saveUser()">💾 Save user</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">Change my password</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input type="password" id="oldPass" placeholder="Current password">
+          <input type="password" id="newPass" placeholder="New password (min 6)">
+          <button class="btn3d purple" onclick="changeMyPassword()">🔑 Change password</button>
+        </div>
+
+        <div class="card-title" style="margin-top:20px;">Delete entries</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input type="text" id="delMonth" placeholder="Month (YYYY-MM)">
+          <input type="text" id="delAgent" placeholder="Agent ID (empty = all agents)">
+          <button class="btn3d red" onclick="deleteEntries()">🗑 Delete entries</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    ⚡ Designed by <strong>Atef Shoaip</strong> ⚡ | 01500041113 | 🌱 El-Zatona Daily Work
+  </footer>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
